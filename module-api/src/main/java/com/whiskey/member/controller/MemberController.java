@@ -1,5 +1,6 @@
 package com.whiskey.member.controller;
 
+import com.whiskey.annotation.CurrentMemberId;
 import com.whiskey.domain.member.dto.MemberInfo;
 import com.whiskey.member.dto.MemberRegisterRequest;
 import com.whiskey.member.dto.MemberResponse;
@@ -30,8 +31,8 @@ public class MemberController {
     }
 
     @GetMapping("/members/{id}")
-    public ApiResponse<MemberResponse> getMemberById(@PathVariable("id") Long id) {
-        MemberInfo memberInfo = memberService.getMemberById(id);
+    public ApiResponse<MemberResponse> getMemberById(@PathVariable("id") Long id, @CurrentMemberId Long memberId) {
+        MemberInfo memberInfo = memberService.getMemberById(id, memberId);
         MemberResponse response = MemberResponse.from(memberInfo);
         return ApiResponse.success("회원정보를 조회하였습니다.", response);
     }
