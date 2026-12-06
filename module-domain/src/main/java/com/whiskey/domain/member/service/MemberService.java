@@ -4,6 +4,8 @@ import com.whiskey.domain.member.Member;
 import com.whiskey.domain.member.dto.MemberInfo;
 import com.whiskey.domain.member.enums.MemberStatus;
 import com.whiskey.dto.ValidationErrorValue;
+import com.whiskey.exception.BusinessException;
+import com.whiskey.exception.CommonErrorCode;
 import com.whiskey.exception.MemberErrorCode;
 import com.whiskey.domain.member.repository.MemberRepository;
 import jakarta.transaction.Transactional;
@@ -52,8 +54,13 @@ public class MemberService {
         }
     }
 
-    public MemberInfo getMemberById(Long id) {
-        Member member = memberRepository.findById(id).orElseThrow(() -> MemberErrorCode.MEMBER_NOT_FOUND.exception("존재하지 않는 회원입니다."));
+    public MemberInfo getMemberById(Long id, Long loginMemberId) {
+        // 존재 여부보다 먼저 확인해, 남의 ID로 회원 존재 여부를 알아낼 수 없게 한다
+        if(!id.equals(loginMemberId)) {
+            throw new BusinessException(CommonErrorCode.FORBIDDEN, "본인의 회원정보만 조회할 수 있습니다.");
+        }
+
+        Member member = getMember(id);
         return new MemberInfo(
             member.getId(),
             member.getMemberName(),
